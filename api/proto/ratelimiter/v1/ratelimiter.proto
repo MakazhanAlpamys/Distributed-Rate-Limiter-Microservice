@@ -1,0 +1,140 @@
+syntax = "proto3";
+
+package ratelimiter.v1;
+
+option go_package = "github.com/example/rate-limiter/api/proto/ratelimiter/v1;ratelimiterv1";
+
+// RateLimiterService provides rate limiting functionality
+service RateLimiterService {
+  // Check if a request is allowed
+  rpc Check(CheckRequest) returns (CheckResponse);
+  
+  // Get current rate limit status
+  rpc GetStatus(GetStatusRequest) returns (GetStatusResponse);
+  
+  // Reset rate limit for a key
+  rpc Reset(ResetRequest) returns (ResetResponse);
+  
+  // List available algorithms
+  rpc ListAlgorithms(ListAlgorithmsRequest) returns (ListAlgorithmsResponse);
+}
+
+// CheckRequest is the request for checking rate limits
+message CheckRequest {
+  // The rate limit key (required)
+  string key = 1;
+  
+  // Optional user ID for user-based rate limiting
+  string user_id = 2;
+  
+  // Optional IP address for IP-based rate limiting
+  string ip = 3;
+  
+  // Optional limit override
+  int32 limit = 4;
+  
+  // Optional window duration (e.g., "1m", "1h")
+  string window = 5;
+  
+  // Optional burst size for token bucket
+  int32 burst = 6;
+  
+  // Optional algorithm override
+  string algorithm = 7;
+}
+
+// CheckResponse is the response for a rate limit check
+message CheckResponse {
+  // Whether the request is allowed
+  bool allowed = 1;
+  
+  // Remaining requests in the current window
+  int32 remaining = 2;
+  
+  // The rate limit
+  int32 limit = 3;
+  
+  // Unix timestamp when the limit resets
+  int64 reset_at = 4;
+  
+  // Seconds until the request might be allowed (if denied)
+  int32 retry_after = 5;
+  
+  // The rate limit key used
+  string key = 6;
+  
+  // The algorithm used
+  string algorithm = 7;
+}
+
+// GetStatusRequest is the request for getting rate limit status
+message GetStatusRequest {
+  // The rate limit key
+  string key = 1;
+  
+  // Optional algorithm (defaults to configured algorithm)
+  string algorithm = 2;
+}
+
+// GetStatusResponse is the response containing rate limit status
+message GetStatusResponse {
+  // The rate limit key
+  string key = 1;
+  
+  // The algorithm used
+  string algorithm = 2;
+  
+  // The rate limit
+  int32 limit = 3;
+  
+  // Remaining requests
+  int32 remaining = 4;
+  
+  // Used requests in current window
+  int32 used = 5;
+  
+  // Unix timestamp when the limit resets
+  int64 reset_at = 6;
+  
+  // Window start timestamp (for window-based algorithms)
+  int64 window_start = 7;
+  
+  // Window end timestamp (for window-based algorithms)
+  int64 window_end = 8;
+  
+  // Tokens per second (for token bucket)
+  double tokens_per_sec = 9;
+  
+  // Bucket size (for token bucket)
+  int32 bucket_size = 10;
+}
+
+// ResetRequest is the request for resetting a rate limit
+message ResetRequest {
+  // The rate limit key to reset
+  string key = 1;
+  
+  // Optional algorithm (resets for all algorithms if not specified)
+  string algorithm = 2;
+}
+
+// ResetResponse is the response for a reset operation
+message ResetResponse {
+  // Whether the reset was successful
+  bool success = 1;
+  
+  // Message describing the result
+  string message = 2;
+  
+  // The key that was reset
+  string key = 3;
+}
+
+// ListAlgorithmsRequest is the request for listing algorithms
+message ListAlgorithmsRequest {}
+
+// ListAlgorithmsResponse is the response containing available algorithms
+message ListAlgorithmsResponse {
+  // List of available algorithm names
+  repeated string algorithms = 1;
+}
